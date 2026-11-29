@@ -6,6 +6,10 @@
         <file>../../Recursos/robot.png</file>
         <file>../../Recursos/Crashmovimiento.png</file>
         <file>../../Recursos/Plataforma.png</file>
+        <file>../../Recursos/Residuos.png</file>
+        <file>../../Recursos/Abriendocompuerta.png</file>
+        <file>../../Recursos/compuerta.png</file>
+        <file>../../Recursos/maquina.png</file>
     </qresource>
     <qresource prefix="/">
         <file>../../Sonidos/ambiente_planta.wav</file>

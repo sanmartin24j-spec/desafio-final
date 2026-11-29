@@ -29,7 +29,15 @@ VentanaAguasClaras::VentanaAguasClaras()
 {
     setScene(&escena);
     setWindowTitle("Nivel 2 - PTAR Aguas Claras");
-    setFixedSize(660, 430);
+    setFixedSize(1152, 720);
+
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
+    fitInView(
+        escena.sceneRect(),
+        Qt::KeepAspectRatio
+        );
     setFocusPolicy(Qt::StrongFocus);
 
     nivel.iniciar();
@@ -90,11 +98,22 @@ VentanaAguasClaras::VentanaAguasClaras()
 
 
 
-    compuertaGrafica1 = escena.addRect(0, 0, 34, 34,QPen(Qt::NoPen),QBrush(QColor("#DC2626")));
 
-    compuertaGrafica2 = escena.addRect(0, 0, 34, 34,QPen(Qt::NoPen),QBrush(QColor("#DC2626")));
+    QPixmap pixmapCompuerta(":/imagenes/Recursos/compuerta.png");
 
-    compuertaGrafica3 = escena.addRect(0, 0, 34, 34,QPen(Qt::NoPen),QBrush(QColor("#DC2626")));
+    if (pixmapCompuerta.isNull())
+    {
+        qDebug() << "No se pudo cargar compuerta.png";
+    }
+
+    QPixmap compuertaEscalada = pixmapCompuerta.scaled(
+        45, 45, Qt::KeepAspectRatio, Qt::SmoothTransformation
+        );
+
+    compuertaGrafica1 = escena.addPixmap(compuertaEscalada);
+    compuertaGrafica2 = escena.addPixmap(compuertaEscalada);
+    compuertaGrafica3 = escena.addPixmap(compuertaEscalada);
+
 
 
     agenteGrafico = escena.addEllipse(0, 0, 24, 24,QPen(Qt::NoPen),QBrush(QColor("#2563EB")));
@@ -138,18 +157,24 @@ VentanaAguasClaras::VentanaAguasClaras()
     residuos.push_back({8, 5, true, nullptr});
     residuos.push_back({26, 16, true, nullptr});
 
+    QPixmap imagenResiduo(":/imagenes/Recursos/Residuos.png");
+
     for (ResiduoNivel& residuo : residuos)
     {
-        residuo.grafico = escena.addEllipse(
-            0, 0, 18, 18,
-            QPen(Qt::NoPen),
-            QBrush(QColor("#92400E"))
+        residuo.grafico = escena.addPixmap(
+            imagenResiduo.scaled(
+                32, 32,
+                Qt::KeepAspectRatio,
+                Qt::SmoothTransformation
+                )
             );
 
         residuo.grafico->setPos(
             residuo.x * 20,
             residuo.y * 20
             );
+
+        residuo.grafico->setZValue(5);
     }
 
     agenteTexto = escena.addText("RESIDUOS: 0");
@@ -175,24 +200,30 @@ VentanaAguasClaras::VentanaAguasClaras()
 
 
     compuertasTexto = escena.addText("COMPUERTAS: 0/3");
-    compuertasTexto->setDefaultTextColor(QColor("#123456"));
+    compuertasTexto->setDefaultTextColor(Qt::white);
     compuertasTexto->setPos(430, 10);
     compuertasTexto->setZValue(10);
 
 
     resultadoTexto = escena.addText("NIVEL 2 COMPLETADO");
-    resultadoTexto->setDefaultTextColor(QColor("#15803D"));
+    resultadoTexto->setDefaultTextColor(Qt::white);
     resultadoTexto->setFont(QFont("Arial", 22, QFont::Bold));
     resultadoTexto->setPos(155, 180);
     resultadoTexto->setZValue(100);
     resultadoTexto->setVisible(false);
 
 
-    tiempoTexto = escena.addText("TIEMPO: 120");
+    tiempoTexto = escena.addText("TIEMPO: 60");
 
-    tiempoTexto->setDefaultTextColor(QColor("#123456"));
+    tiempoTexto->setDefaultTextColor(Qt::white);
     tiempoTexto->setPos(10, 10);
     tiempoTexto->setZValue(10);
+
+    vidasTexto = escena.addText("VIDAS: 3");
+    vidasTexto->setDefaultTextColor(Qt::white);
+    vidasTexto->setPos(135, 10);
+    vidasTexto->setZValue(10);
+
 
     // Actualización del nivel
     temporizador.setInterval(50);
@@ -206,34 +237,44 @@ VentanaAguasClaras::VentanaAguasClaras()
     temporizador.start();
 }
 
+
 void VentanaAguasClaras::actualizarCompuertas()
 {
+    QPixmap imagenAbierta(":/imagenes/Recursos/Abriendocompuerta.png");
+
+    if (imagenAbierta.isNull())
+    {
+        qDebug() << "No se pudo cargar Abriendocompuerta.png";
+        return;
+    }
+
+    QPixmap compuertaAbierta = imagenAbierta.scaled(
+        45, 45,
+        Qt::KeepAspectRatio,
+        Qt::SmoothTransformation
+        );
+
     if (nivel.getCompuerta1().estaAbierta())
     {
-        compuertaGrafica1->setBrush(QColor("#16A34A"));
+        compuertaGrafica1->setPixmap(compuertaAbierta);
     }
 
     if (nivel.getCompuerta2().estaAbierta())
     {
-        compuertaGrafica2->setBrush(QColor("#16A34A"));
+        compuertaGrafica2->setPixmap(compuertaAbierta);
     }
 
     if (nivel.getCompuerta3().estaAbierta())
     {
-        compuertaGrafica3->setBrush(QColor("#16A34A"));
+        compuertaGrafica3->setPixmap(compuertaAbierta);
     }
-
-    compuertasTexto->setPlainText(
-        "COMPUERTAS: " +
-        QString::number(nivel.getCompuertasAbiertas()) +
-        "/3"
-        );
 }
 
 void VentanaAguasClaras::keyPressEvent(QKeyEvent* evento)
 {
     if (nivel.getTiempoRestante() <= 0 ||
-        nivel.estaCompletado())
+        nivel.estaCompletado() ||
+        !crash.estaVivo())
     {
         return;
     }
@@ -295,6 +336,53 @@ void VentanaAguasClaras::keyPressEvent(QKeyEvent* evento)
 
 void VentanaAguasClaras::actualizarJuego()
 {
+    // Comprobar si Crash toca un residuo disponible
+    for (const ResiduoNivel& residuo : residuos)
+    {
+        if (!residuo.disponible)
+        {
+            continue;
+        }
+
+        double dx = crash.getX() - residuo.x;
+        double dy = crash.getY() - residuo.y;
+
+        double distancia = std::sqrt(dx * dx + dy * dy);
+
+        if (distancia < 1.2)
+        {
+            crash.perderVida();
+
+            vidasTexto->setPlainText(
+                "VIDAS: " + QString::number(crash.getVidas())
+                );
+
+            // perderVida reinicia la posicion si quedan vidas
+            crashGrafico->setPos(
+                crash.getX() * 20,
+                crash.getY() * 20
+                );
+
+            if (spriteCrash != nullptr)
+            {
+                spriteCrash->setPos(
+                    crash.getX() * 20 - 6,
+                    crash.getY() * 20 - 6
+                    );
+            }
+
+            if (!crash.estaVivo())
+            {
+                temporizador.stop();
+                resultadoTexto->setPlainText("GAME OVER");
+                resultadoTexto->setDefaultTextColor(QColor("#B91C1C"));
+                resultadoTexto->setVisible(true);
+                return;
+            }
+
+            break;
+        }
+    }
     if (indiceObjetivo == -1)
     {
         indiceObjetivo = buscarResiduoMasCercano();

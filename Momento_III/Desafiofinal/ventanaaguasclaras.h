@@ -20,7 +20,7 @@ struct ResiduoNivel
     double x;
     double y;
     bool disponible;
-    QGraphicsEllipseItem* grafico;
+    QGraphicsPixmapItem* grafico;
 };
 
 class VentanaAguasClaras : public QGraphicsView
@@ -33,9 +33,9 @@ private:
     QGraphicsPixmapItem* spriteCrash;
     QGraphicsTextItem* tiempoTexto;
 
-    QGraphicsRectItem* compuertaGrafica1;
-    QGraphicsRectItem* compuertaGrafica2;
-    QGraphicsRectItem* compuertaGrafica3;
+    QGraphicsPixmapItem* compuertaGrafica1;
+    QGraphicsPixmapItem* compuertaGrafica2;
+    QGraphicsPixmapItem* compuertaGrafica3;
 
     QGraphicsTextItem* compuertasTexto;
     QGraphicsTextItem* resultadoTexto;
@@ -63,6 +63,8 @@ private:
     int indiceObjetivo;
 
     int buscarResiduoMasCercano() const;
+
+    QGraphicsTextItem* vidasTexto;
 
 
 protected:

@@ -248,26 +248,26 @@ int main(int argc, char *argv[])
 
     QGraphicsTextItem *titulo =escena.addText("Crash - PTAR San Fernando");
 
-    titulo->setDefaultTextColor(QColor("#233754"));
+    titulo->setDefaultTextColor(Qt::white);
     titulo->setFont(QFont("Arial", 15, QFont::Bold));
     titulo->setPos(20, 10);
 
     QGraphicsTextItem *vidasTexto =escena.addText("VIDAS: 3");
 
-    vidasTexto->setDefaultTextColor(QColor("#D62828"));
+    vidasTexto->setDefaultTextColor(Qt::white);
     vidasTexto->setFont(QFont("Arial", 14, QFont::Bold));
     vidasTexto->setPos(490, 10);
 
     QGraphicsTextItem *piezasTexto = escena.addText("PIEZAS: 0/3");
 
-    piezasTexto->setDefaultTextColor(QColor("#B8860B"));
+    piezasTexto->setDefaultTextColor(Qt::white);
     piezasTexto->setFont(QFont("Arial", 13, QFont::Bold));
     piezasTexto->setPos(330, 10);
 
     QGraphicsTextItem *victoriaTexto =
         escena.addText("NIVEL 1 COMPLETADO");
 
-    victoriaTexto->setDefaultTextColor(QColor("#008000"));
+    victoriaTexto->setDefaultTextColor(Qt::white);
     victoriaTexto->setFont(QFont("Arial", 24, QFont::Bold));
     victoriaTexto->setPos(145, 140);
 
@@ -277,20 +277,46 @@ int main(int argc, char *argv[])
 
     victoriaTexto->setZValue(100);
 
-    QGraphicsRectItem *maquinaGrafica = escena.addRect( 0, 0, 40, 50,QPen(Qt::NoPen), QBrush(QColor("#475569")));
+    QPixmap pixmapMaquina(":/imagenes/Recursos/maquina.png");
+
+    QGraphicsPixmapItem *maquinaGrafica = escena.addPixmap(
+        pixmapMaquina.scaled(90, 90, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+        );
 
     VentanaJuego vista(&escena, &crash, &nivel1,crashGrafico,maquinaGrafica,victoriaTexto);
     vista.setWindowTitle("Crash Bandicoot - Nivel 1");
     vista.setRenderHint(QPainter::Antialiasing);
-    vista.setFixedSize(660, 380);
+    vista.setFixedSize(1280, 720);
+
+    vista.setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    vista.setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
     vista.show();
+
+    vista.fitInView(
+        escena.sceneRect(),
+        Qt::KeepAspectRatio
+        );
     musica.play();
     vista.setFocus();
-    QGraphicsRectItem *barreraGrafica = escena.addRect(0, 0, 30, 50,QPen(Qt::NoPen),QBrush(QColor("#D62828")));
+    QGraphicsRectItem* barreraGrafica = escena.addRect(
+        0, 0, 30, 50,
+        QPen(QColor("#FACC15"), 3),
+        QBrush(QColor("#EA580C"))
+        );
 
-    QGraphicsRectItem *barreraSuperiorGrafica =escena.addRect(0, 0, 30, 50,QPen(Qt::NoPen),QBrush(QColor("#B91C1C")));
 
-    QGraphicsEllipseItem *residuoGrafico = escena.addEllipse(0, 0, 18, 18,QPen(Qt::NoPen),QBrush(QColor("#8B5E3C")) );
+    QGraphicsRectItem* barreraSuperiorGrafica = escena.addRect(
+        0, 0, 30, 50,
+        QPen(QColor("#FACC15"), 3),
+        QBrush(QColor("#EA580C"))
+        );
+
+    QPixmap pixmapResiduo(":/imagenes/Recursos/Residuos.png");
+
+    QGraphicsPixmapItem *residuoGrafico = escena.addPixmap(
+        pixmapResiduo.scaled(26, 26, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+        );
 
     QGraphicsEllipseItem *piezaGrafica1 = escena.addEllipse( 0, 0, 16, 16,QPen(Qt::NoPen), QBrush(QColor("#FFD700")));
 
@@ -307,7 +333,7 @@ int main(int argc, char *argv[])
 
     QGraphicsTextItem *maquinaTexto =escena.addText("MAQUINA");
 
-    maquinaTexto->setDefaultTextColor(QColor("#233754"));
+    maquinaTexto->setDefaultTextColor(Qt::white);
     maquinaTexto->setFont(QFont("Arial", 10, QFont::Bold));
 
     maquinaTexto->setPos(nivel1.getMaquinaX() * escala - 8, sueloY + nivel1.getMaquinaY() * escala - 75);
@@ -329,13 +355,16 @@ int main(int argc, char *argv[])
 
             VentanaAguasClaras* nivel2 = new VentanaAguasClaras();
 
-
             nivel2->setAttribute(Qt::WA_DeleteOnClose);
 
-
             nivel2->show();
-            nivel2->setFocus();
 
+            nivel2->fitInView(
+                nivel2->scene()->sceneRect(),
+                Qt::KeepAspectRatio
+                );
+
+            nivel2->setFocus();
 
             vista.hide();
 
@@ -371,7 +400,10 @@ int main(int argc, char *argv[])
         sueloY + crash.getY() * escala - 44);
     }
 
-    barreraGrafica->setPos(nivel1.getBarreraX() * escala,sueloY + nivel1.getBarreraY() * escala - 50);
+    barreraGrafica->setPos(
+        nivel1.getBarreraX() * escala,
+        sueloY + nivel1.getBarreraY() * escala - 50
+        );
 
     barreraSuperiorGrafica->setPos(nivel1.getBarreraSuperiorX() * escala,sueloY + nivel1.getBarreraSuperiorY() * escala - 50);
 
@@ -387,8 +419,10 @@ int main(int argc, char *argv[])
     piezaGrafica2->setVisible(!nivel1.pieza2Recogida());
     piezaGrafica3->setVisible(!nivel1.pieza3Recogida());
 
-
-    maquinaGrafica->setPos(nivel1.getMaquinaX() * escala,sueloY + nivel1.getMaquinaY() * escala - 50);
+    maquinaGrafica->setPos(
+        nivel1.getMaquinaX() * escala,
+        sueloY + nivel1.getMaquinaY() * escala - 60
+        );
 
 
     if (golpeResiduo || golpeBarrera || golpeBarreraSuperior)
@@ -422,6 +456,8 @@ int main(int argc, char *argv[])
 
 
     vidasTexto->setPlainText(QString("VIDAS: %1").arg(crash.getVidas()));
+    piezasTexto->setPlainText(QString("PIEZAS: %1/3").arg(nivel1.getPiezasRecolectadas())
+        );
 
     if (!crash.estaVivo())
     {
@@ -429,7 +465,7 @@ int main(int argc, char *argv[])
     musica.stop();
     QGraphicsTextItem *mensaje = escena.addText("GAME OVER");
 
-    mensaje->setDefaultTextColor(QColor("#D62828"));
+    mensaje->setDefaultTextColor(Qt::white);
     mensaje->setFont(QFont("Arial", 28, QFont::Bold));
     mensaje->setPos(205, 140);}
     });

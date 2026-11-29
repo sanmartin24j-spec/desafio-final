@@ -2,7 +2,7 @@
 
 NivelAguasClaras::NivelAguasClaras()
     : Nivel("PTAR Aguas Claras", 2),
-    tiempoRestante(120.0),
+    tiempoRestante(60.0),
     compuertasAbiertas(0),
     compuerta1(5, 5),
     compuerta2(16, 10),
@@ -12,7 +12,7 @@ NivelAguasClaras::NivelAguasClaras()
 
 void NivelAguasClaras::iniciar()
 {
-    tiempoRestante = 120.0;
+    tiempoRestante = 60.0;
     compuertasAbiertas = 0;
     completado = false;
 
